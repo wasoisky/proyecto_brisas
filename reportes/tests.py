@@ -258,6 +258,16 @@ class DetectarDescuadresViewTests(DetectorHelpersMixin, TestCase):
         self.assertTrue(descuadre.es_automatico)
         self.assertEqual(descuadre.detectado_por, self.admin)
 
+    def test_lista_muestra_la_descripcion_completa(self):
+        """El ADMIN debe poder leer qué se detectó: la lista no puede cortar la descripción."""
+        self.client.post(reverse('reportes:descuadre_detectar'))
+        descuadre = Descuadre.objects.get()
+
+        response = self.client.get(reverse('reportes:descuadres'))
+
+        self.assertGreater(len(descuadre.descripcion), 60)
+        self.assertContains(response, descuadre.descripcion)
+
     def test_solo_admin_puede_acceder(self):
         dist = self.crear_usuario('nicolas_dist', rol='DIST')
         self.client.force_login(dist)
